@@ -7,21 +7,22 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <style>
 :root {
-  --bg:         #040a0f;
-  --surface:    #080f16;
-  --surface2:   #0d1822;
-  --surface3:   #111f2e;
-  --border:     #1a2d3f;
-  --border2:    #234059;
-  --accent:     #00cfff;
-  --accent-dim: #00cfff18;
+  /* Palette from the Eventide logo (docs/branding); green kept for OK states. */
+  --bg:         #05060f;
+  --surface:    #0a0d22;
+  --surface2:   #10132f;
+  --surface3:   #171a3d;
+  --border:     #22244a;
+  --border2:    #34305e;
+  --accent:     #4fd1ff;
+  --accent-dim: #4fd1ff18;
   --green:      #00e89d;
-  --warn:       #ff5b6b;
-  --warn-dim:   #ff5b6b18;
-  --amber:      #ffb830;
-  --text:       #c8dce8;
-  --text-dim:   #3e6070;
-  --text-mid:   #6a8fa3;
+  --warn:       #ff3d6e;
+  --warn-dim:   #ff3d6e18;
+  --amber:      #ffb347;
+  --text:       #e9e6f5;
+  --text-dim:   #4f4a78;
+  --text-mid:   #8c86b0;
   --mono:       ui-monospace, "SFMono-Regular", "DejaVu Sans Mono", Consolas, monospace;
   --display:    "Segoe UI", system-ui, sans-serif;
   --r:          4px;
@@ -58,10 +59,10 @@ button{font-family:var(--mono);-webkit-user-select:none}
   display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer}
 .record-btn .dot{width:14px;height:14px;border-radius:50%;background:var(--accent);flex-shrink:0}
 .record-btn .rec-time{font-size:12px;color:var(--text-mid);font-family:var(--mono);margin-left:2px}
-.record-btn.recording{background:rgba(255,91,107,.22);border-color:var(--warn);color:var(--warn);animation:recpulse 1.4s infinite}
+.record-btn.recording{background:rgba(255,61,110,.22);border-color:var(--warn);color:var(--warn);animation:recpulse 1.4s infinite}
 .record-btn.recording .dot{background:var(--warn);border-radius:3px}
 .record-btn:disabled{opacity:.5;cursor:default}
-@keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,91,107,.45)}50%{box-shadow:0 0 0 16px rgba(255,91,107,0)}}
+@keyframes recpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,61,110,.45)}50%{box-shadow:0 0 0 16px rgba(255,61,110,0)}}
 
 /* ── refresh button — small and dimmed on purpose; a reload escape hatch
    for a kiosk with no browser chrome, not a primary control ───────────── */
@@ -165,7 +166,7 @@ button{font-family:var(--mono);-webkit-user-select:none}
 .sched-item .sched-time{font-size:12px;color:var(--text)}
 .sched-item .sched-days{font-size:9px;color:var(--text-dim);margin-top:2px}
 
-.keypad-overlay{position:fixed;inset:0;background:rgba(2,6,10,.85);z-index:80;
+.keypad-overlay{position:fixed;inset:0;background:rgba(5,6,15,.85);z-index:80;
   display:flex;align-items:center;justify-content:center}
 .keypad-overlay[hidden]{display:none}
 .keypad-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:18px;

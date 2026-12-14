@@ -89,6 +89,13 @@ def index():
     return send_file(html_path, mimetype="text/html")
 
 
+# Browser tab icon (generated from docs/branding/eventide-favicon.svg).
+@app.route("/favicon.svg")
+def favicon():
+    return send_file(Path(__file__).resolve().with_name("favicon.svg"),
+                     mimetype="image/svg+xml", max_age=86400)
+
+
 # ── OSM tile proxy ────────────────────────────────────────────────────────────
 
 @app.route("/tiles/<int:z>/<int:x>/<int:y>.png")

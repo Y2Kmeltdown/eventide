@@ -109,6 +109,13 @@ def index():
     return send_file(html_path, mimetype="text/html")
 
 
+# Browser tab icon (generated from docs/branding/eventide-favicon.svg).
+@app.route("/favicon.svg")
+def favicon():
+    return send_file(Path(__file__).resolve().with_name("favicon.svg"),
+                     mimetype="image/svg+xml", max_age=86400)
+
+
 # Standalone touchscreen kiosk UI — a separate, purpose-built page for the
 # local digicam-style display (see config/setup-display.sh), hard-wired to
 # the evk-datalogger and basler-camera modules. Does not replace / is not

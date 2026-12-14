@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Eventide Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Orbitron:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
@@ -12,23 +13,26 @@
 <script src="https://unpkg.com/gridstack@13.0.2/dist/gridstack-all.js"></script>
 <style>
 :root {
-  --bg:         #040a0f;
-  --surface:    #080f16;
-  --surface2:   #0d1822;
-  --surface3:   #111f2e;
-  --border:     #1a2d3f;
-  --border2:    #234059;
-  --accent:     #00cfff;
-  --accent-dim: #00cfff18;
+  /* Palette from the Eventide logo (docs/branding): indigo dusk sky,
+     OFF-event cyan, ON-event amber, sunset pink-red. Green is kept for
+     OK/connected states only. */
+  --bg:         #05060f;
+  --surface:    #0a0d22;
+  --surface2:   #10132f;
+  --surface3:   #171a3d;
+  --border:     #22244a;
+  --border2:    #34305e;
+  --accent:     #4fd1ff;
+  --accent-dim: #4fd1ff18;
   --green:      #00e89d;
   --green-dim:  #00e89d18;
-  --warn:       #ff5b6b;
-  --warn-dim:   #ff5b6b18;
-  --amber:      #ffb830;
-  --amber-dim:  #ffb83018;
-  --text:       #c8dce8;
-  --text-dim:   #3e6070;
-  --text-mid:   #6a8fa3;
+  --warn:       #ff3d6e;
+  --warn-dim:   #ff3d6e18;
+  --amber:      #ffb347;
+  --amber-dim:  #ffb34718;
+  --text:       #e9e6f5;
+  --text-dim:   #4f4a78;
+  --text-mid:   #8c86b0;
   --mono:       'Space Mono', monospace;
   --display:    'Orbitron', sans-serif;
   --r:          3px;
@@ -39,8 +43,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:11
 
 /* HEADER */
 header{display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
-header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--accent),transparent);opacity:.6}
-.logo{font-family:var(--display);font-size:17px;letter-spacing:.2em;color:var(--accent);text-shadow:0 0 20px rgba(0,207,255,.4)}
+header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--accent) 35%,var(--amber) 65%,transparent);opacity:.6}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:17px;letter-spacing:.2em;color:var(--text);text-shadow:0 0 18px rgba(255,179,71,.3)}
+.logo img{width:32px;height:32px;flex-shrink:0;image-rendering:pixelated}
 .logo span{color:var(--text-dim);font-size:11px;letter-spacing:.15em;margin-left:8px}
 .hdr-right{display:flex;align-items:center;gap:16px;font-size:9px;letter-spacing:.15em;color:var(--text-dim)}
 .backend-ip-wrap{display:flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--border2);border-radius:20px;background:var(--surface2)}
@@ -59,11 +64,11 @@ header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;ba
 .tab-bar{display:flex;align-items:stretch;background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;gap:2px}
 .tab-btn{display:flex;align-items:center;gap:7px;padding:0 18px;font-family:var(--display);font-size:9px;letter-spacing:.18em;color:var(--text-dim);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;position:relative;top:1px}
 .tab-btn:hover{color:var(--text-mid)}
-.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);text-shadow:0 0 12px rgba(0,207,255,.5)}
-.tab-btn.active.t-playback{color:var(--amber);border-bottom-color:var(--amber);text-shadow:0 0 12px rgba(255,184,48,.5)}
-.tab-btn.active.t-super{color:var(--warn);border-bottom-color:var(--warn);text-shadow:0 0 12px rgba(255,91,107,.5)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);text-shadow:0 0 12px rgba(79,209,255,.5)}
+.tab-btn.active.t-playback{color:var(--amber);border-bottom-color:var(--amber);text-shadow:0 0 12px rgba(255,179,71,.5)}
+.tab-btn.active.t-super{color:var(--warn);border-bottom-color:var(--warn);text-shadow:0 0 12px rgba(255,61,110,.5)}
 .tab-btn.active.t-modules{color:var(--green);border-bottom-color:var(--green);text-shadow:0 0 12px rgba(0,232,157,.5)}
-.tab-btn.active.t-settings{color:var(--text);border-bottom-color:var(--text);text-shadow:0 0 12px rgba(200,220,232,.4)}
+.tab-btn.active.t-settings{color:var(--text);border-bottom-color:var(--text);text-shadow:0 0 12px rgba(233,230,245,.4)}
 .tab-icon{font-size:12px}
 
 /* WORKSPACES */
@@ -97,12 +102,12 @@ header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;ba
 .ui-widget-remove:hover{border-color:var(--warn);color:var(--warn)}
 .ui-widget-fs:hover,.grid-stack-item:fullscreen .ui-widget-fs{border-color:var(--accent);color:var(--accent)}
 /* Fullscreen centre tiles (browser Fullscreen API — YouTube-style) */
-.grid-stack-item:fullscreen{background:#020810}
+.grid-stack-item:fullscreen{background:#03040b}
 .grid-stack-item:fullscreen .ui-resizable-handle{display:none}
 .grid-stack-item:fullscreen .ui-widget-head{display:none}
 /* Floating exit control — the only way out on a touchscreen (no Esc key).
    Subtle until touched; large enough for a finger. */
-.ui-fs-exit{display:none;position:absolute;top:10px;right:10px;width:34px;height:34px;align-items:center;justify-content:center;background:rgba(8,15,22,.6);border:1px solid var(--border2);color:var(--text-mid);border-radius:50%;font-size:14px;cursor:pointer;z-index:1200;opacity:.35;transition:opacity .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ui-fs-exit{display:none;position:absolute;top:10px;right:10px;width:34px;height:34px;align-items:center;justify-content:center;background:rgba(10,13,34,.6);border:1px solid var(--border2);color:var(--text-mid);border-radius:50%;font-size:14px;cursor:pointer;z-index:1200;opacity:.35;transition:opacity .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .grid-stack-item:fullscreen .ui-fs-exit{display:flex}
 .ui-fs-exit:hover,.ui-fs-exit:active{opacity:1;border-color:var(--accent);color:var(--accent)}
 
@@ -113,7 +118,7 @@ header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;ba
    content-fit measurement sees the full height. */
 .ui-widget-wrap{display:flow-root}
 .ui-region-scroll .grid-stack-item-content{border-bottom:1px solid var(--border)}
-.ui-center-panels .grid-stack-item-content{background:#020810;border:1px solid var(--border)}
+.ui-center-panels .grid-stack-item-content{background:#03040b;border:1px solid var(--border)}
 .ui-center-panels .ui-widget-head{padding:6px 10px;background:var(--surface);border-bottom:1px solid var(--border);margin-bottom:0}
 .ui-tile-body{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .grid-stack > .grid-stack-placeholder > .placeholder-content{border:1px dashed var(--accent);background:var(--accent-dim)}
@@ -131,7 +136,7 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .ui-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.65)}
 
 /* Center workspace */
-.ui-center{display:flex;flex-direction:column;overflow:hidden;background:#020810;min-width:0}
+.ui-center{display:flex;flex-direction:column;overflow:hidden;background:#03040b;min-width:0}
 .ui-center-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface)}
 .ui-center-spacer{flex:1}
 .ui-center-panels{flex:1;overflow:hidden;min-height:0}
@@ -157,7 +162,7 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 /* Widget internals */
 .ui-form-err{font-size:8px;color:var(--warn);margin-top:5px;display:none}
 .ui-status-line{font-size:8px;color:var(--text-dim);letter-spacing:.06em;margin-top:6px;line-height:1.6}
-.ui-mjpeg{position:relative;flex:1;overflow:hidden;background:#020810;min-height:0}
+.ui-mjpeg{position:relative;flex:1;overflow:hidden;background:#03040b;min-height:0}
 .ui-mjpeg img{width:100%;height:100%;object-fit:contain}
 .ui-mjpeg-dot{position:absolute;top:10px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--text-dim);z-index:2;transition:all .3s}
 .ui-mjpeg-dot.on{background:var(--green);box-shadow:0 0 6px var(--green)}
@@ -195,12 +200,12 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .form-row{display:flex;gap:5px;margin-bottom:6px}
 .form-col{flex:1;min-width:0}
 .apply-btn{width:100%;margin-top:3px;padding:5px 0;font-family:var(--mono);font-size:8px;letter-spacing:.12em;border-radius:var(--r);cursor:pointer;border:1px solid var(--accent);color:var(--accent);background:var(--accent-dim);transition:all .15s}
-.apply-btn:hover{background:rgba(0,207,255,.12)}
+.apply-btn:hover{background:rgba(79,209,255,.12)}
 .apply-btn.amber{border-color:var(--amber);color:var(--amber);background:var(--amber-dim)}
 .apply-btn.green{border-color:var(--green);color:var(--green);background:var(--green-dim)}
 .rec-btn{width:100%;padding:7px 0;margin-bottom:6px;font-family:var(--mono);font-size:9px;letter-spacing:.14em;border-radius:var(--r);cursor:pointer;border:1px solid var(--warn);color:var(--warn);background:var(--warn-dim);transition:all .15s}
-.rec-btn:hover:not(:disabled){background:rgba(255,91,107,.15)}
-.rec-btn.on{background:var(--warn);color:#040a0f;font-weight:700;box-shadow:0 0 10px var(--warn)}
+.rec-btn:hover:not(:disabled){background:rgba(255,61,110,.15)}
+.rec-btn.on{background:var(--warn);color:#05060f;font-weight:700;box-shadow:0 0 10px var(--warn)}
 .rec-btn:disabled{opacity:.4;cursor:default}
 
 /* Adaptive features widget — collapsible GenICam categories with one
@@ -220,6 +225,8 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .feat-slider input[type=range]{flex:1;min-width:0}
 .feat-slider-val{font-family:var(--mono);font-size:9px;color:var(--text-mid);min-width:28px;text-align:right;flex-shrink:0}
 .feat-cmd{padding:4px 0;font-size:7px}
+.feat-row.feat-unavail{opacity:.4}
+.feat-row.feat-locked .feat-name::after{content:" \2022";color:var(--warn)}
 
 /* Master record widget — provided by the eventide-core default module.
    Aggregates every module's "recording"-type ui component into one control.
@@ -228,11 +235,11 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .mr-timeout-row .form-label{margin-bottom:2px}
 .mr-timeout-row .form-input{width:100%}
 .mr-all-btn{width:100%;padding:6px 0;font-family:var(--mono);font-size:8px;letter-spacing:.12em;border-radius:var(--r);cursor:pointer;border:1px solid var(--warn);color:var(--warn);background:var(--warn-dim);transition:all .15s}
-.mr-all-btn:hover:not(:disabled){background:rgba(255,91,107,.15)}
-.mr-all-btn.on{background:var(--warn);color:#040a0f;font-weight:700;box-shadow:0 0 8px var(--warn)}
+.mr-all-btn:hover:not(:disabled){background:rgba(255,61,110,.15)}
+.mr-all-btn.on{background:var(--warn);color:#05060f;font-weight:700;box-shadow:0 0 8px var(--warn)}
 .mr-all-btn:disabled{opacity:.35;cursor:default}
 .mr-empty{font-size:8px;color:var(--text-dim);letter-spacing:.05em;line-height:1.6;padding:2px 0 4px}
-.mr-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #0a1520}
+.mr-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #0d0f28}
 .mr-row:last-child{border-bottom:none}
 .mr-dot{width:6px;height:6px;border-radius:50%;background:var(--text-dim);flex-shrink:0}
 .mr-dot.on{background:var(--warn);box-shadow:0 0 6px var(--warn);animation:pulse 2s infinite}
@@ -251,11 +258,11 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .mr-timeout-row .form-label{margin-bottom:2px}
 .mr-timeout-row .form-input{width:100%}
 .mr-all-btn{width:100%;padding:6px 0;font-family:var(--mono);font-size:8px;letter-spacing:.12em;border-radius:var(--r);cursor:pointer;border:1px solid var(--warn);color:var(--warn);background:var(--warn-dim);transition:all .15s}
-.mr-all-btn:hover:not(:disabled){background:rgba(255,91,107,.15)}
-.mr-all-btn.on{background:var(--warn);color:#040a0f;font-weight:700;box-shadow:0 0 8px var(--warn)}
+.mr-all-btn:hover:not(:disabled){background:rgba(255,61,110,.15)}
+.mr-all-btn.on{background:var(--warn);color:#05060f;font-weight:700;box-shadow:0 0 8px var(--warn)}
 .mr-all-btn:disabled{opacity:.35;cursor:default}
 .mr-empty{font-size:8px;color:var(--text-dim);letter-spacing:.05em;line-height:1.6;padding:2px 0 4px}
-.mr-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #0a1520}
+.mr-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #0d0f28}
 .mr-row:last-child{border-bottom:none}
 .mr-dot{width:6px;height:6px;border-radius:50%;background:var(--text-dim);flex-shrink:0}
 .mr-dot.on{background:var(--warn);box-shadow:0 0 6px var(--warn);animation:pulse 2s infinite}
@@ -268,11 +275,11 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .mr-toggle:disabled{opacity:.4;cursor:default}
 
 /* Streams column */
-.stream-main{display:grid;grid-template-rows:1fr 1fr 1fr;background:#020810;overflow:hidden;gap:1px}
-.stream-cell{position:relative;background:#020810;overflow:hidden;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border)}
+.stream-main{display:grid;grid-template-rows:1fr 1fr 1fr;background:#03040b;overflow:hidden;gap:1px}
+.stream-cell{position:relative;background:#03040b;overflow:hidden;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--border)}
 .stream-cell:last-child{border-bottom:none}
 .stream-cell img{width:100%;height:100%;object-fit:contain;display:block}
-.stream-label{position:absolute;top:6px;left:6px;font-family:var(--display);font-size:7px;letter-spacing:.2em;color:var(--accent);background:rgba(4,10,15,.85);padding:2px 6px;border:1px solid var(--border2);border-radius:2px}
+.stream-label{position:absolute;top:6px;left:6px;font-family:var(--display);font-size:7px;letter-spacing:.2em;color:var(--accent);background:rgba(5,6,15,.85);padding:2px 6px;border:1px solid var(--border2);border-radius:2px}
 .stream-offline{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text-dim);font-size:9px;letter-spacing:.1em}
 .stream-offline .icon{font-size:20px;opacity:.3}
 .stream-cell.off .stream-offline{display:flex}
@@ -281,7 +288,7 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .stream-cell.on .stream-status-dot{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
 
 /* Map column */
-.map-panel{position:relative;overflow:hidden;background:#020810;border-left:1px solid var(--border)}
+.map-panel{position:relative;overflow:hidden;background:#03040b;border-left:1px solid var(--border)}
 #map{width:100%;height:100%;filter:invert(1) hue-rotate(180deg) saturate(.7) brightness(.75)}
 .map-crosshair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:1000}
 .map-crosshair::before,.map-crosshair::after{content:'';position:absolute;background:var(--green)}
@@ -289,16 +296,16 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .map-crosshair::after{width:14px;height:1px;left:-7px;top:0}
 /* Re-center control — sits over the map, clear of Leaflet's zoom (top-left)
    and attribution (bottom-right) controls. */
-.map-recenter{position:absolute;top:10px;right:10px;z-index:1000;width:26px;height:26px;padding:0;background:rgba(8,15,22,.85);border:1px solid var(--border2);color:var(--text-mid);border-radius:var(--r);font-size:14px;line-height:1;cursor:pointer;transition:all .15s}
+.map-recenter{position:absolute;top:10px;right:10px;z-index:1000;width:26px;height:26px;padding:0;background:rgba(10,13,34,.85);border:1px solid var(--border2);color:var(--text-mid);border-radius:var(--r);font-size:14px;line-height:1;cursor:pointer;transition:all .15s}
 .map-recenter:hover{border-color:var(--accent);color:var(--accent)}
 .dev-marker{position:relative;width:18px;height:18px}
-.dev-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:var(--green,#00e89d);border:2px solid #040a0f;border-radius:50%;box-shadow:0 0 12px var(--green,#00e89d);z-index:3}
+.dev-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:var(--green,#00e89d);border:2px solid #05060f;border-radius:50%;box-shadow:0 0 12px var(--green,#00e89d);z-index:3}
 /* Vehicle heading — long clock-hand, green */
 .dev-heading{position:absolute;left:50%;top:50%;width:4px;height:38px;margin-left:-2px;margin-top:-34px;transform-origin:50% 100%;background:linear-gradient(to top,transparent 0%,rgba(0,232,157,.9) 40%,#00e89d 100%);border-radius:2px 2px 0 0;filter:drop-shadow(0 0 5px rgba(0,232,157,.7));z-index:1}
 /* Gimbal pan direction — shorter clock-hand, cyan, always on top */
-.dev-gimbal{position:absolute;left:50%;top:50%;width:3px;height:26px;margin-left:-1.5px;margin-top:-23px;transform-origin:50% 100%;background:linear-gradient(to top,transparent 0%,rgba(0,207,255,.85) 35%,#00cfff 100%);border-radius:2px 2px 0 0;filter:drop-shadow(0 0 5px rgba(0,207,255,.8));z-index:2}
-.tgt-marker{position:relative;width:14px;height:14px;background:var(--accent,#00cfff);border:2px solid #040a0f;border-radius:50%;box-shadow:0 0 10px rgba(0,207,255,.55)}
-.user-tgt-marker{position:relative;width:14px;height:14px;background:var(--warn,#ff5b6b);border:2px solid #040a0f;border-radius:50%;box-shadow:0 0 10px rgba(255,91,107,.55)}
+.dev-gimbal{position:absolute;left:50%;top:50%;width:3px;height:26px;margin-left:-1.5px;margin-top:-23px;transform-origin:50% 100%;background:linear-gradient(to top,transparent 0%,rgba(79,209,255,.85) 35%,#4fd1ff 100%);border-radius:2px 2px 0 0;filter:drop-shadow(0 0 5px rgba(79,209,255,.8));z-index:2}
+.tgt-marker{position:relative;width:14px;height:14px;background:var(--accent,#4fd1ff);border:2px solid #05060f;border-radius:50%;box-shadow:0 0 10px rgba(79,209,255,.55)}
+.user-tgt-marker{position:relative;width:14px;height:14px;background:var(--warn,#ff3d6e);border:2px solid #05060f;border-radius:50%;box-shadow:0 0 10px rgba(255,61,110,.55)}
 
 .nudge-row{display:flex;gap:4px;margin-top:4px}
 .nudge-btn{flex:1;padding:3px 0;font-family:var(--mono);font-size:9px;letter-spacing:.06em;background:none;border:1px solid var(--border2);color:var(--text-dim);border-radius:var(--r);cursor:pointer;transition:all .12s}
@@ -308,11 +315,11 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 /* RC joystick */
 .rc-joystick-wrap{display:flex;flex-direction:column;align-items:center;margin:2px 0 10px}
 .rc-joystick{position:relative;width:110px;height:110px;border:1px solid var(--border2);border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--surface2) 0%,var(--bg) 100%);touch-action:none;user-select:none;cursor:grab}
-.rc-joystick.active{cursor:grabbing;border-color:var(--amber);box-shadow:0 0 10px rgba(255,184,48,.25)}
+.rc-joystick.active{cursor:grabbing;border-color:var(--amber);box-shadow:0 0 10px rgba(255,179,71,.25)}
 .rc-joystick.axis-lock::before,.rc-joystick.axis-lock::after{content:'';position:absolute;background:var(--border2);pointer-events:none}
 .rc-joystick.axis-lock::before{left:50%;top:8px;bottom:8px;width:1px;margin-left:-.5px}
 .rc-joystick.axis-lock::after{top:50%;left:8px;right:8px;height:1px;margin-top:-.5px}
-.rc-joystick-knob{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--surface3) 0%,var(--surface2) 70%);border:1px solid var(--amber);box-shadow:0 0 8px rgba(255,184,48,.35);pointer-events:none}
+.rc-joystick-knob{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--surface3) 0%,var(--surface2) 70%);border:1px solid var(--amber);box-shadow:0 0 8px rgba(255,179,71,.35);pointer-events:none}
 .rc-joystick-hint{margin-top:5px;font-size:7px;letter-spacing:.12em;color:var(--text-dim)}
 .rc-joystick-grid{display:grid;grid-template-columns:26px 110px 26px;grid-template-rows:26px 110px 26px;gap:4px;align-items:center;justify-items:center}
 .rc-joystick-grid .rc-joystick{grid-column:2;grid-row:2}
@@ -351,8 +358,8 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .ori3d-shape-reorient{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:rotateX(90deg)}
 .ori3d-fin{position:absolute;left:0;top:0;width:14px;height:78px;margin:-78px 0 0 -7px;transform-origin:50% 100%;clip-path:polygon(50% 0%,100% 78%,50% 100%,0% 78%)}
 .ori3d-fin.f2{transform:rotateY(90deg)}
-.ori3d-ghost .ori3d-fin{background:rgba(0,207,255,.06);border:1px dashed rgba(0,207,255,.45)}
-.ori3d-live .ori3d-fin{background:linear-gradient(to top,rgba(255,184,48,.15),var(--amber));box-shadow:0 0 8px rgba(255,184,48,.4)}
+.ori3d-ghost .ori3d-fin{background:rgba(79,209,255,.06);border:1px dashed rgba(79,209,255,.45)}
+.ori3d-live .ori3d-fin{background:linear-gradient(to top,rgba(255,179,71,.15),var(--amber));box-shadow:0 0 8px rgba(255,179,71,.4)}
 .ori3d-roll-mark{position:absolute;left:-3px;top:-58px;width:6px;height:6px;border-radius:50%;background:var(--bg);border:2px solid var(--amber);box-shadow:0 0 5px var(--amber)}
 .ori3d-model{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .ori3d-orbit-hint{margin-top:2px;font-size:7px;letter-spacing:.1em;color:var(--text-dim);text-align:center}
@@ -405,7 +412,7 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .rec-scroll::-webkit-scrollbar{width:3px}
 .rec-scroll::-webkit-scrollbar-thumb{background:var(--border2)}
 .rec-list{padding:4px 0}
-.rec-item{display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid #0a1520;cursor:pointer;transition:background .1s}
+.rec-item{display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid #0d0f28;cursor:pointer;transition:background .1s}
 .rec-item:hover{background:var(--surface2)}
 .rec-item.playing{background:#0a1a12;border-left:2px solid var(--green)}
 .rec-icon{color:var(--text-dim);font-size:12px;flex-shrink:0}
@@ -418,13 +425,13 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .icon-btn.play-btn:hover{border-color:var(--warn);color:var(--warn);background:var(--warn-dim)}
 .icon-btn.playing-btn{border-color:var(--warn);color:var(--warn);background:var(--warn-dim)}
 .icon-btn.fav-btn{color:var(--text-dim)}
-.icon-btn.fav-btn.favorited{color:var(--amber);border-color:rgba(255,184,48,.4)}
+.icon-btn.fav-btn.favorited{color:var(--amber);border-color:rgba(255,179,71,.4)}
 .icon-btn.del-btn:hover{border-color:var(--warn);color:var(--warn);background:var(--warn-dim)}
-.rec-item.favorited{background:rgba(255,184,48,.06)}
+.rec-item.favorited{background:rgba(255,179,71,.06)}
 .rec-item.pending{opacity:.65;cursor:default}
 .rec-item.pending:hover{background:none}
 .empty{padding:20px 12px;text-align:center;color:var(--text-dim);line-height:1.8;font-size:10px}
-.playback-main{background:#020810;display:flex;flex-direction:column;overflow:hidden}
+.playback-main{background:#03040b;display:flex;flex-direction:column;overflow:hidden}
 .playback-screen{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .playback-screen img{width:100%;height:100%;object-fit:contain}
 .playback-bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0}
@@ -451,10 +458,10 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .state-badge .dot{width:4px;height:4px;border-radius:50%;background:currentColor;flex-shrink:0}
 .state-badge.running{border-color:rgba(0,232,157,.4);color:var(--green);background:var(--green-dim)}
 .state-badge.running .dot{animation:pulse 2s infinite}
-.state-badge.stopped{border-color:rgba(255,91,107,.3);color:var(--warn)}
-.state-badge.starting{border-color:rgba(255,184,48,.4);color:var(--amber)}
-.state-badge.fatal{border-color:rgba(255,91,107,.6);color:var(--warn);background:var(--warn-dim)}
-.state-badge.exited{border-color:rgba(255,91,107,.3);color:var(--warn)}
+.state-badge.stopped{border-color:rgba(255,61,110,.3);color:var(--warn)}
+.state-badge.starting{border-color:rgba(255,179,71,.4);color:var(--amber)}
+.state-badge.fatal{border-color:rgba(255,61,110,.6);color:var(--warn);background:var(--warn-dim)}
+.state-badge.exited{border-color:rgba(255,61,110,.3);color:var(--warn)}
 .proc-actions{display:flex;gap:4px}
 .proc-btn{padding:2px 8px;font-family:var(--mono);font-size:8px;letter-spacing:.08em;background:none;border:1px solid var(--border2);color:var(--text-dim);border-radius:var(--r);cursor:pointer;transition:all .12s}
 .proc-btn.start:hover{border-color:var(--green);color:var(--green);background:var(--green-dim)}
@@ -577,7 +584,7 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 #toast.err{border-color:var(--warn);color:var(--warn)}
 #toast.ok{border-color:var(--green);color:var(--green)}
 
-.telem-row{display:flex;align-items:baseline;justify-content:space-between;padding:3px 0;border-bottom:1px solid #0a1520}
+.telem-row{display:flex;align-items:baseline;justify-content:space-between;padding:3px 0;border-bottom:1px solid #0d0f28}
 .telem-row:last-child{border-bottom:none}
 .telem-key{font-size:7px;letter-spacing:.12em;color:var(--text-dim);text-transform:uppercase;white-space:nowrap;flex-shrink:0}
 .telem-val{font-size:9px;color:var(--accent);text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.04em}
@@ -594,19 +601,19 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 .ui-table-wrap::-webkit-scrollbar-thumb{background:var(--border2)}
 .adsb-table{width:100%;border-collapse:collapse;font-size:9px}
 .adsb-table th{padding:4px 2px;text-align:left;font-size:7px;letter-spacing:.1em;color:var(--text-dim);border-bottom:1px solid var(--border);font-weight:normal}
-.adsb-table td{padding:4px 2px;border-bottom:1px solid #0a1520;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px}
+.adsb-table td{padding:4px 2px;border-bottom:1px solid #0d0f28;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px}
 .adsb-table tr{cursor:pointer}
 .adsb-table tr:hover{background:var(--surface2)}
-.adsb-table tr.selected{background:rgba(0,207,255,.1)}
+.adsb-table tr.selected{background:rgba(79,209,255,.1)}
 .adsb-track-btn{padding:2px 6px;font-size:7px;letter-spacing:.08em;border:1px solid var(--accent);color:var(--accent);background:var(--accent-dim);border-radius:var(--r);cursor:pointer;transition:all .12s;white-space:nowrap}
-.adsb-track-btn:hover{background:rgba(0,207,255,.15)}
+.adsb-track-btn:hover{background:rgba(79,209,255,.15)}
 .adsb-track-btn.active{border-color:var(--warn);color:var(--warn);background:var(--warn-dim)}
 .adsb-track-btn:disabled{opacity:.5;cursor:not-allowed}
 .adsb-marker{position:relative;width:16px;height:16px;cursor:pointer}
-.adsb-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;background:var(--amber);border:2px solid #040a0f;border-radius:50%;box-shadow:0 0 8px var(--amber);z-index:1;transition:all .2s}
+.adsb-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;background:var(--amber);border:2px solid #05060f;border-radius:50%;box-shadow:0 0 8px var(--amber);z-index:1;transition:all .2s}
 .adsb-marker:hover .adsb-dot{width:12px;height:12px}
 .adsb-marker.selected .adsb-dot{background:var(--warn);box-shadow:0 0 12px var(--warn);width:14px;height:14px}
-.adsb-label{position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;color:var(--amber);text-shadow:0 1px 2px #000;background:rgba(4,10,15,.85);padding:1px 4px;border:1px solid var(--border);border-radius:2px;pointer-events:none;z-index:2}
+.adsb-label{position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:8px;color:var(--amber);text-shadow:0 1px 2px #000;background:rgba(5,6,15,.85);padding:1px 4px;border:1px solid var(--border);border-radius:2px;pointer-events:none;z-index:2}
 .adsb-marker.selected .adsb-label{color:var(--warn);border-color:var(--warn)}
 </style>
 </head>
@@ -614,7 +621,7 @@ body.gs-busy .ui-tile-body, body.gs-busy .ui-widget-body{pointer-events:none !im
 
 <!-- HEADER -->
 <header>
-  <div class="logo">EVENTIDE <span>/ COMMAND CENTRE</span></div>
+  <div class="logo"><img src="favicon.svg" alt=""/>EVENTIDE <span>/ COMMAND CENTRE</span></div>
   <div class="hdr-right">
     <div class="backend-ip-wrap">
       <div class="backend-conn-dot" id="backend-conn-dot"></div>
@@ -1712,19 +1719,26 @@ const WIDGET_RENDERERS = {
     return { destroy() { window.removeEventListener('eventide:target', onTarget); } };
   },
 
-  // Adaptive GenICam feature form (sidebar): fetches the camera's
-  // capabilities tree once (GET `get`, default /api/camera/features) and
-  // renders one control per feature, grouped in collapsible categories.
-  // Live values are fetched lazily per expanded category (each read is a
-  // camera register transaction), or for everything visible on the refresh
-  // button. Edits PUT {"value": ...} to <get>/<name> and the control is set
-  // to the re-read effective (clamped) value. `filter` selects the GenICam
-  // visibility ceiling shown: beginner|expert|guru|all (default expert);
-  // Invisible features are never shown.
+  // Adaptive GenICam feature form (sidebar). The capabilities tree (GET
+  // `get`, default /api/camera/features) is fetched once and used for
+  // STRUCTURE only (categories, names, types, visibility). Everything that
+  // changes with camera state — availability, lock, access, limits, enum
+  // entries, values — is read live: per expanded category, in batches from
+  // `values` (default: the sibling /api/camera/values), falling back to
+  // per-feature GETs on older servers. Unavailable features are shown
+  // greyed out rather than hidden, so they appear as soon as the setting
+  // they depend on is changed. Edits PUT {"value": ...} to <get>/<name>;
+  // afterwards every open category is re-read, since one write can change
+  // other features (selectors, auto modes, ROI limits). `filter` selects
+  // the GenICam visibility ceiling: beginner|expert|guru|all (default
+  // expert); Invisible features are never shown.
   features(bodyEl, comp) {
     const base = comp.get || '/api/camera/features';
+    const valuesPath = comp.values || base.replace(/\/features$/, '/values');
     const LEVELS = { beginner: 0, expert: 1, guru: 2, all: 3 };
-    const state = { tree: null, filter: comp.filter || 'expert', dead: false, loaded: new Set() };
+    const BATCH = 40;
+    const state = { tree: null, filter: comp.filter || 'expert', dead: false,
+                    loaded: new Set(), batch: true };
 
     bodyEl.innerHTML = `
       <div class="feat-toolbar">
@@ -1742,6 +1756,16 @@ const WIDGET_RENDERERS = {
     const listEl = bodyEl.querySelector('.feat-body');
     filterSel.value = state.filter;
 
+    // Display numbers with at most 3 decimals (float features such as
+    // ExposureTime come back as e.g. 4994.133333333333); trailing zeros
+    // are dropped and integers are left alone. Display only: what is sent
+    // to the camera is whatever the control holds when it is edited.
+    function fmt3(v) {
+      const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+      if (!Number.isFinite(n) || Number.isInteger(n)) return v;
+      return String(Math.round(n * 1000) / 1000);
+    }
+
     function visOk(f) {
       const v = (f.visibility || 'Beginner').toLowerCase();
       if (v === 'invisible') return false;
@@ -1753,35 +1777,46 @@ const WIDGET_RENDERERS = {
     function featUrl(name) {
       return proxyUrl(comp.mod, comp.copy, comp.socket, `${base}/${encodeURIComponent(name)}`);
     }
+    function valuesUrl(names) {
+      return proxyUrl(comp.mod, comp.copy, comp.socket,
+        `${valuesPath}?names=${names.map(encodeURIComponent).join(',')}`);
+    }
+    const sel = name => CSS.escape(name);
+
+    function optionsHtml(entries, current) {
+      const list = [...(entries || [])];
+      // keep the live value selectable even if it isn't in the advertised list
+      if (current != null && current !== '' && !list.includes(current)) list.unshift(current);
+      return list.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`).join('');
+    }
 
     function controlHtml(f) {
-      const dis = (f.locked || f.access === 'RO') ? 'disabled' : '';
+      const n = escHtml(f.name);
       if (f.type === 'Command')
-        return `<button class="apply-btn feat-cmd" data-cmd="${escHtml(f.name)}" ${f.locked ? 'disabled' : ''}>${escHtml(f.display_name || f.name)}</button>`;
+        return `<button class="apply-btn feat-cmd" data-cmd="${n}" ${f.managed ? 'disabled' : ''}>${escHtml(f.display_name || f.name)}</button>`;
       if (f.access === 'RO')
-        return `<span class="feat-ro" data-ro="${escHtml(f.name)}">—</span>`;
+        return `<span class="feat-ro" data-ro="${n}">—</span>`;
       if (f.type === 'Boolean')
-        return `<label class="toggle-switch"><input type="checkbox" data-fi="${escHtml(f.name)}" ${dis}><div class="toggle-track"></div></label>`;
+        return `<label class="toggle-switch"><input type="checkbox" data-fi="${n}"><div class="toggle-track"></div></label>`;
       if (f.type === 'Enumeration')
-        return `<select class="form-input" data-fi="${escHtml(f.name)}" ${dis}>${
-          (f.enum_entries || []).map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`).join('')}</select>`;
+        return `<select class="form-input" data-fi="${n}">${optionsHtml(f.enum_entries)}</select>`;
       if (f.type === 'String')
-        return `<input class="form-input" type="text" data-fi="${escHtml(f.name)}" ${dis}>`;
+        return `<input class="form-input" type="text" data-fi="${n}">`;
       // Integer / Float: slider when a sane finite range exists, else number box
       const step = f.inc ?? (f.type === 'Integer' ? 1 : 'any');
       const hasRange = Number.isFinite(f.min) && Number.isFinite(f.max) && f.max > f.min && (f.max - f.min) <= 1000000;
       if (hasRange)
-        return `<div class="feat-slider"><input class="form-input" type="range" data-fi="${escHtml(f.name)}"
-                  min="${f.min}" max="${f.max}" step="${step}" ${dis}>
-                <span class="feat-slider-val" data-fv="${escHtml(f.name)}">—</span></div>`;
-      return `<input class="form-input" type="number" data-fi="${escHtml(f.name)}"
-                ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} step="${step}" ${dis}>`;
+        return `<div class="feat-slider"><input class="form-input" type="range" data-fi="${n}"
+                  min="${f.min}" max="${f.max}" step="${step}">
+                <span class="feat-slider-val" data-fv="${n}">—</span></div>`;
+      return `<input class="form-input" type="number" data-fi="${n}"
+                ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} step="${step}">`;
     }
 
     function featureRowHtml(f) {
       const tip = f.tooltip || f.description || '';
       const unit = f.unit ? `<span class="feat-unit">${escHtml(f.unit)}</span>` : '';
-      return `<div class="feat-row" title="${escHtml(tip)}">
+      return `<div class="feat-row" data-row="${escHtml(f.name)}" title="${escHtml(tip)}">
         <label class="form-label feat-name">${escHtml(f.display_name || f.name)}</label>
         <div class="feat-ctl">${controlHtml(f)}${unit}</div>
       </div>`;
@@ -1789,7 +1824,7 @@ const WIDGET_RENDERERS = {
 
     function categoryHtml(cat) {
       const kids = (cat.features || []).filter(f => f.features);   // nested categories
-      const feats = (cat.features || []).filter(f => !f.features && f.available && visOk(f));
+      const feats = (cat.features || []).filter(f => !f.features && visOk(f));
       const visibleKids = kids.map(categoryHtml).filter(Boolean);
       if (!visibleKids.length && !feats.length) return '';
       return `<details class="feat-cat" data-cat="${escHtml(cat.name)}">
@@ -1810,92 +1845,172 @@ const WIDGET_RENDERERS = {
         el.addEventListener('change', () => putFeature(el)));
       listEl.querySelectorAll('input[type="range"][data-fi]').forEach(el =>
         el.addEventListener('input', () => {
-          const span = listEl.querySelector(`[data-fv="${el.dataset.fi}"]`);
-          if (span) span.textContent = el.value;
+          const span = listEl.querySelector(`[data-fv="${sel(el.dataset.fi)}"]`);
+          if (span) span.textContent = fmt3(el.value);
         }));
       listEl.querySelectorAll('[data-cmd]').forEach(btn =>
         btn.addEventListener('click', () => execCommand(btn)));
       refitWidget(bodyEl);
     }
 
-    // Fetch live values for the feature rows inside a category (once per
-    // category per render, or all visible rows when forced by refresh).
-    async function loadValues(scopeEl, force) {
-      const rows = scopeEl.querySelectorAll('[data-fi], [data-ro]');
-      for (const el of rows) {
-        if (state.dead) return;
-        const name = el.dataset.fi || el.dataset.ro;
-        if (!force && state.loaded.has(name)) continue;
-        state.loaded.add(name);
+    // Names of the feature rows directly inside open categories of scopeEl
+    // (rows inside a collapsed nested category are skipped until opened).
+    function rowNames(scopeEl) {
+      return [...scopeEl.querySelectorAll('.feat-row[data-row]')]
+        .filter(r => !r.closest('details:not([open])'))
+        .map(r => r.dataset.row);
+    }
+
+    async function fetchStates(names) {
+      if (state.batch) {
+        const out = [];
+        for (let i = 0; i < names.length && state.batch; i += BATCH) {
+          const r = await fetch(valuesUrl(names.slice(i, i + BATCH)));
+          if (r.status === 404 || r.status === 405) state.batch = false;   // older server
+          else if (!r.ok) throw new Error(r.statusText);
+          else out.push(...((await r.json()).features || []));
+        }
+        if (state.batch) return out;
+      }
+      const out = [];
+      for (const name of names) {
+        if (state.dead) break;
         try {
           const r = await fetch(featUrl(name));
-          if (!r.ok) continue;
-          applyValue(el, await r.json());
+          if (r.ok) out.push(await r.json());
         } catch { /* camera busy/offline */ }
+      }
+      return out;
+    }
+
+    // Fetch live state for the visible rows in scopeEl (each read is a camera
+    // register transaction, so only once per row unless forced).
+    async function loadValues(scopeEl, force) {
+      if (state.dead) return;
+      const names = rowNames(scopeEl).filter(n => force || !state.loaded.has(n));
+      if (!names.length) return;
+      names.forEach(n => state.loaded.add(n));
+      try {
+        for (const f of await fetchStates(names)) if (!state.dead) applyState(f);
+      } catch {
+        names.forEach(n => state.loaded.delete(n));   // retry on next open
       }
     }
 
-    function applyValue(el, f) {
-      if (f.value !== undefined && f.value !== null) {
-        if (el.dataset.ro !== undefined) el.textContent = String(f.value);
-        else if (el.type === 'checkbox') el.checked = !!f.value;
-        else el.value = f.value;
-        if (el.type === 'range') {
-          const span = listEl.querySelector(`[data-fv="${el.dataset.fi}"]`);
-          if (span) span.textContent = f.value;
-        }
+    function refreshOpen() {
+      return loadValues(listEl, true);
+    }
+
+    // Apply one live feature state (from GET/PUT/batch) to its row.
+    function applyState(f) {
+      const row = listEl.querySelector(`.feat-row[data-row="${sel(f.name)}"]`);
+      if (!row) return;
+      const el = row.querySelector('[data-fi], [data-ro], [data-cmd]');
+      const unavailable = f.available === false;
+      row.classList.toggle('feat-unavail', unavailable);
+      row.classList.toggle('feat-locked', !!f.locked && !unavailable);
+
+      const notes = [];
+      if (unavailable) notes.push('Not available in the current camera mode');
+      else if (f.locked) notes.push('Locked while streaming — applied by briefly restarting the stream');
+      if (f.affects_stream && !f.locked) notes.push('Changing this briefly restarts the stream');
+      if (f.managed) notes.push('Managed by genicam');
+      if (f.value_error) notes.push(`Read error: ${f.value_error}`);
+      const tip = f.tooltip || f.description || '';
+      row.title = [tip, ...notes].filter(Boolean).join('\n');
+
+      if (!el) return;
+      const writable = !unavailable && !f.managed && f.access !== 'RO';
+      if (el.dataset.cmd !== undefined) { el.disabled = !writable; return; }
+      if (el.dataset.ro !== undefined) {
+        el.textContent = f.value != null ? String(fmt3(f.value)) : (unavailable ? 'n/a' : '—');
+        return;
       }
-      // live limits may have narrowed (e.g. Width max under binning)
+      el.disabled = !writable;
+
+      if (el.tagName === 'SELECT') {
+        // live entries replace the startup snapshot
+        if (f.enum_entries || f.value != null)
+          el.innerHTML = optionsHtml(f.enum_entries ||
+            [...el.options].map(o => o.value), f.value);
+      }
+      // live limits may have changed (e.g. Width max under binning)
       if (el.type === 'range' || el.type === 'number') {
         if (f.min != null) el.min = f.min;
         if (f.max != null) el.max = f.max;
         if (f.inc != null) el.step = f.inc;
       }
+      if (f.value !== undefined && f.value !== null) {
+        if (el.type === 'checkbox') el.checked = !!f.value;
+        else if (el.type === 'number') el.value = fmt3(f.value);   // shown in the box
+        else el.value = f.value;   // slider position / select / text: exact
+        if (el.type === 'range') {
+          const span = row.querySelector(`[data-fv="${sel(f.name)}"]`);
+          if (span) span.textContent = fmt3(f.value);
+        }
+      }
     }
 
-    async function putFeature(el) {
+    async function writeFeature(name, value) {
+      const r = await fetch(featUrl(name), {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ value }),
+      });
+      return { ok: r.ok, status: r.status, statusText: r.statusText,
+               data: await r.json().catch(() => ({})) };
+    }
+
+    // Writes go through one queue, strictly in order: a write that restarts
+    // the stream takes ~1 s, and edits made meanwhile used to be dropped
+    // silently (the control showed a value the camera never got). Repeated
+    // edits of the same feature while queued collapse to the latest value
+    // (e.g. a slider dragged twice). Everything visible is re-read once the
+    // queue is empty, since one write can change other features.
+    const pending = new Map();   // name -> { value, isCommand }
+    let draining = false;
+
+    function enqueue(name, value, isCommand) {
       if (state.dead) return;
+      pending.delete(name);              // keep queue order = latest edit order
+      pending.set(name, { value, isCommand });
+      if (!draining) drain();
+    }
+
+    async function drain() {
+      draining = true;
+      try {
+        while (pending.size && !state.dead) {
+          const [name, job] = pending.entries().next().value;
+          pending.delete(name);
+          try {
+            const res = await writeFeature(name, job.isCommand ? true : job.value);
+            if (!res.ok) toast(`${name}: ${res.data.error || res.statusText}`, 'err');
+            else if (job.isCommand) toast(`${name} executed`, 'ok');
+            else toast(res.data.acquisition_restarted ? `${name} applied (stream restarted)` : `${name} applied`, 'ok');
+          } catch (e) {
+            toast(`${name} failed: ${e.message}`, 'err');
+          }
+        }
+      } finally {
+        draining = false;
+      }
+      // the write (or its rejection) may have changed this feature's
+      // effective value and other features' availability / limits
+      if (!state.dead) await refreshOpen();
+    }
+
+    function putFeature(el) {
       const name = el.dataset.fi;
       let value;
       if (el.type === 'checkbox') value = el.checked;
       else if (el.type === 'number' || el.type === 'range') value = parseFloat(el.value);
       else value = el.value;
-      el.disabled = true;
-      try {
-        const r = await fetch(featUrl(name), {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ value }),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          toast(`${name}: ${data.error || r.statusText}`, 'err');
-          state.loaded.delete(name);
-          const rr = await fetch(featUrl(name)).catch(() => null);
-          if (rr && rr.ok) applyValue(el, await rr.json());   // restore actual value
-        } else {
-          applyValue(el, data);   // clamped/coerced effective value
-          toast(`${name} applied`, 'ok');
-        }
-      } catch (e) {
-        toast(`${name} failed: ${e.message}`, 'err');
-      } finally {
-        el.disabled = false;
-      }
+      if (typeof value === 'number' && !Number.isFinite(value)) return;
+      enqueue(name, value, false);
     }
 
-    async function execCommand(btn) {
-      const name = btn.dataset.cmd;
-      btn.disabled = true;
-      try {
-        const r = await fetch(featUrl(name), {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ value: true }),
-        });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) toast(`${name}: ${data.error || r.statusText}`, 'err');
-        else toast(`${name} executed`, 'ok');
-      } catch (e) { toast(`${name} failed: ${e.message}`, 'err'); }
-      finally { btn.disabled = false; }
+    function execCommand(btn) {
+      enqueue(btn.dataset.cmd, true, true);
     }
 
     filterSel.addEventListener('change', () => {
@@ -1903,7 +2018,7 @@ const WIDGET_RENDERERS = {
       state.loaded.clear();
       renderTree();
     });
-    refreshBtn.addEventListener('click', () => loadValues(listEl, true));
+    refreshBtn.addEventListener('click', () => refreshOpen());
 
     (async () => {
       try {
